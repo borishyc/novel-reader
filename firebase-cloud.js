@@ -105,10 +105,13 @@ async function syncCollection(storeName) {
   }
   status("正在同步「" + storeName + "」：下載 " + localWrites.length + " 筆、上傳 " + cloudWrites.length + " 筆…");
   await applyCloudRows(storeName, localWrites);
-  for (let i = 0; i < cloudWrites.length; i += 100) {
-    status("正在同步「" + storeName + "」：上傳第 " + (i + 1) + "～" + Math.min(i + 100, cloudWrites.length) + " / " + cloudWrites.length + " 筆…");
+  // Firestore 單次提交也受整個 request 大小限制；用較小批次降低大量正文上傳的風險。
+  const BATCH_MAX_DOCS = 10;
+  for (let i = 0; i < cloudWrites.length; i += BATCH_MAX_DOCS) {
+    const rows = cloudWrites.slice(i, i + BATCH_MAX_DOCS);
+    status("正在同步「" + storeName + "」：上傳第 " + (i + 1) + "～" + (i + rows.length) + " / " + cloudWrites.length + " 筆…");
     const batch = firebase.writeBatch(store);
-    cloudWrites.slice(i, i + 100).forEach((row) => {
+    rows.forEach((row) => {
       const key = keyFor(storeName, row);
       if (key == null) return;
       const bytes = new TextEncoder().encode(JSON.stringify(row)).length;
