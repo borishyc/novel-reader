@@ -1,5 +1,5 @@
 /* PWA 小說閱讀 Service Worker：預快取 App 外殼，離線可用 */
-const CACHE_VERSION = 'novel-reader-v4-google-diagnostic';
+const CACHE_VERSION = 'novel-reader-v5-google-popup';
 const APP_SHELL = [
   './',
   './index.html',
