@@ -1,5 +1,5 @@
 /* PWA 小說閱讀 Service Worker：預快取 App 外殼，離線可用 */
-const CACHE_VERSION = 'novel-reader-v6-sync-progress';
+const CACHE_VERSION = 'novel-reader-v7-small-sync-batches';
 const APP_SHELL = [
   './',
   './index.html',
