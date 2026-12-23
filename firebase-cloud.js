@@ -66,6 +66,8 @@ async function loadFirebase() {
       status("Google 登入成功，正在同步資料…");
       try { await syncAll(); }
       catch (e) { status("登入成功，但同步失敗：" + e.message); }
+    } else if (!auth.currentUser) {
+      status("尚未收到 Google 登入結果（redirectResult 為空）。請確認登入後是否返回同一個網站網址；若持續發生，可能是瀏覽器封鎖跨網域登入狀態。");
     }
   } catch (e) {
     status("Google 登入回傳失敗：" + (e.code ? e.code + "：" : "") + (e.message || e));
