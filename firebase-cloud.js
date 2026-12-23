@@ -54,6 +54,22 @@ async function loadFirebase() {
       status("已連線 Firebase，請使用 Google 登入。");
     }
   });
+
+  // 明確處理 Google Redirect 回到本站後的登入結果。
+  // 某些瀏覽器不會只靠 onAuthStateChanged 完整呈現 redirect 錯誤。
+  try {
+    const redirectResult = await authMod.getRedirectResult(auth);
+    if (redirectResult && redirectResult.user) {
+      currentUser = redirectResult.user;
+      ready = true;
+      account("登入帳號：" + (currentUser.email || currentUser.displayName || currentUser.uid));
+      status("Google 登入成功，正在同步資料…");
+      try { await syncAll(); }
+      catch (e) { status("登入成功，但同步失敗：" + e.message); }
+    }
+  } catch (e) {
+    status("Google 登入回傳失敗：" + (e.code ? e.code + "：" : "") + (e.message || e));
+  }
   return firebase;
 }
 function keyFor(storeName, row) {
