@@ -1,0 +1,12 @@
+我的閱讀器正式部署檢查
+[ ] Firebase 專案建立
+[ ] Web App config 填入 firebase-config.js
+[ ] Authentication 啟用 Google
+[ ] Authorized domains 加入 borishyc.github.io
+[ ] Firestore 建立並套用 README 安全規則
+[ ] GitHub 建立 borishyc/novel-reader
+[ ] 將所有檔案放在 repo 根目錄
+[ ] GitHub Pages main / root 啟用
+[ ] iPhone Safari Google 登入測試
+[ ] Windows Edge Google 登入測試
+[ ] 第二裝置同步書架、章節、進度測試\n[ ] 測試一台裝置刪除書籍後另一台同步刪除

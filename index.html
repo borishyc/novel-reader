@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的閱讀器</title>
+<meta name="description" content="我的閱讀器：支援 TXT／EPUB、直式閱讀、分頁與跨裝置帳號同步。">
+<meta name="theme-color" content="#7a4a2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的閱讀器">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">📖 我的閱讀器</div>
+  <nav id="topnav" class="tabs" aria-label="主要分頁">
+    <button data-tab="shelf" class="active">書架</button>
+    <button data-tab="tracking">追書</button>
+    <button data-tab="bookmarks">書籤</button>
+    <button data-tab="settings">設定</button>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- 書架 -->
+  <section id="view-shelf" class="view active">
+    <div class="toolbar">
+      <input id="shelf-search" type="search" placeholder="搜尋書名或作者…" aria-label="搜尋書架">
+      <button id="btn-import" class="primary">＋ 匯入小說</button>
+    </div>
+    <div id="continue-box"></div>
+    <div id="shelf-list" class="book-grid"></div>
+    <p id="shelf-empty" class="empty">書架是空的。點「匯入小說」，加入你合法取得的 TXT／EPUB 檔案，或貼上文字開始閱讀。</p>
+  </section>
+
+  <!-- 追書 -->
+  <section id="view-tracking" class="view">
+    <div class="toolbar">
+      <input id="tracking-search" type="search" placeholder="搜尋書名、作者或平台…" aria-label="搜尋追書清單">
+      <select id="tracking-filter" aria-label="依狀態篩選">
+        <option value="">全部狀態</option>
+        <option>追更中</option><option>暫停</option><option>已完結</option><option>已讀完</option>
+      </select>
+      <button id="btn-tracking-add" class="primary">＋ 新增追書</button>
+    </div>
+    <div id="tracking-list" class="card-list"></div>
+    <p id="tracking-empty" class="empty">還沒有追書紀錄。把你在起點等官方平台追的書記在這裡，點「官方閱讀」跳回官方頁面繼續讀。</p>
+  </section>
+
+  <!-- 書籤 -->
+  <section id="view-bookmarks" class="view">
+    <div id="bookmark-list" class="card-list"></div>
+    <p id="bookmark-empty" class="empty">還沒有書籤。閱讀時點右上角的書籤按鈕即可加入。</p>
+  </section>
+
+  <!-- 設定 -->
+  <section id="view-settings" class="view">
+    <div class="settings-wrap">
+      <h2>閱讀設定</h2>
+      <div id="settings-form"></div>
+      <h2>帳號與雲端同步</h2>
+      <div class="notice cloud-panel">
+        <p><strong id="cloud-status">正在檢查雲端同步設定…</strong></p>
+        <p id="cloud-account" class="muted">尚未登入</p>
+        <div class="btn-row">
+          <button id="cloud-google-signin" class="primary" type="button">使用 Google 登入</button>
+          <button id="cloud-sync-now" type="button" disabled>立即同步</button>
+          <button id="cloud-signout" type="button" disabled>登出</button>
+        </div>
+        <p class="muted">登入後可同步書架、章節正文、閱讀進度、書籤、追書及閱讀設定。自訂字體檔案暫時只保存在本機。雲端同步需要網路；離線時仍可使用本機閱讀功能。</p>
+      </div>
+      <h2>資料與備份</h2>
+      <div class="notice">
+        <p><strong>資料存在這台裝置的瀏覽器裡（IndexedDB），不會自動同步到其他裝置。</strong></p>
+        <p>電腦和手機各有一份資料；換裝置或清除瀏覽器資料前，請先匯出備份，再到另一台裝置匯入。</p>
+      </div>
+      <div class="btn-row">
+        <button id="btn-export" class="primary">匯出備份（JSON）</button>
+        <button id="btn-import-backup">匯入備份</button>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <h2>安裝到裝置</h2>
+      <div class="notice">
+        <p><strong>Windows（Edge／Chrome）：</strong>開啟本頁後，點網址列右側的「安裝」圖示，或選單 →「安裝 PWA 小說閱讀」。</p>
+        <p><strong>iPhone／iPad（Safari）：</strong>點分享按鈕 →「加入主畫面」。</p>
+        <p>安裝後第一次開啟需連網，之後離線也能閱讀已匯入的書。</p>
+      </div>
+      <p class="muted" id="storage-info"></p>
+    </div>
+  </section>
+</main>
+
+<!-- 閱讀器 -->
+<div id="reader" hidden>
+  <header id="reader-bar">
+    <button id="reader-back" aria-label="返回書架">←</button>
+    <div id="reader-title"></div>
+    <button id="reader-toc-btn" aria-label="目錄">目錄</button>
+    <button id="reader-search-btn" aria-label="全文搜尋">搜尋</button>
+    <button id="reader-tts-btn" aria-label="朗讀本章">朗讀</button>
+    <button id="reader-bookmark-btn" aria-label="加入書籤">🔖</button>
+    <button id="reader-settings-btn" aria-label="閱讀設定">Aa</button>
+  </header>
+  <div id="reader-body">
+    <div id="reader-content" tabindex="0"></div>
+    <div id="tap-left" class="tap-zone" aria-hidden="true"></div>
+    <div id="tap-right" class="tap-zone" aria-hidden="true"></div>
+  </div>
+  <footer id="reader-footer">
+    <button id="reader-prev">上一頁</button>
+    <span id="reader-page-info"></span>
+    <button id="reader-next">下一頁</button>
+  </footer>
+  <aside id="toc-drawer" hidden>
+    <div class="drawer-head">
+      <strong>目錄</strong>
+      <input id="toc-search" type="search" placeholder="搜尋章節…">
+      <button id="toc-close" aria-label="關閉目錄">✕</button>
+    </div>
+    <div id="toc-list"></div>
+  </aside>
+  <div id="reader-search-box" hidden>
+    <div class="drawer-head">
+      <strong>全文搜尋</strong>
+      <input id="book-search-input" type="search" placeholder="輸入關鍵字…">
+      <button id="book-search-go" class="primary">搜尋</button>
+      <button id="book-search-close" aria-label="關閉搜尋">✕</button>
+    </div>
+    <div id="book-search-results"></div>
+  </div>
+  <div id="reader-settings" hidden>
+    <div class="drawer-head"><strong>閱讀設定</strong><button id="reader-settings-close" aria-label="關閉設定">✕</button></div>
+    <div id="reader-settings-form"></div>
+  </div>
+</div>
+
+<nav id="bottomnav" class="tabs" aria-label="主要分頁">
+  <button data-tab="shelf" class="active">書架</button>
+  <button data-tab="tracking">追書</button>
+  <button data-tab="bookmarks">書籤</button>
+  <button data-tab="settings">設定</button>
+</nav>
+
+<!-- 匯入對話框 -->
+<dialog id="import-dialog">
+  <form method="dialog" class="dialog-form">
+    <h3>匯入小說</h3>
+    <label>選擇 TXT／EPUB 檔案
+      <input id="import-file" type="file" accept=".txt,.epub,text/plain,application/epub+zip">
+    </label>
+    <p class="muted">或貼上文字：</p>
+    <label>書名<input id="paste-title" type="text" placeholder="未命名小說"></label>
+    <label>作者（可留空）<input id="paste-author" type="text"></label>
+    <label>內文<textarea id="paste-text" rows="8" placeholder="把小說文字貼在這裡，會自動依章節標題切章…"></textarea></label>
+    <p id="import-status" class="muted"></p>
+    <div class="btn-row">
+      <button value="cancel" formnovalidate>取消</button>
+      <button id="import-confirm" class="primary" value="default">匯入</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 追書對話框 -->
+<dialog id="tracking-dialog">
+  <form method="dialog" class="dialog-form" id="tracking-form">
+    <h3 id="tracking-dialog-title">新增追書</h3>
+    <input id="tk-id" type="hidden">
+    <label>書名 *<input id="tk-title" required></label>
+    <label>作者<input id="tk-author"></label>
+    <label>平台<input id="tk-platform" list="platform-list" placeholder="例如：起點中文網">
+      <datalist id="platform-list">
+        <option value="起點中文網"></option><option value="晉江文學城"></option>
+        <option value="番茄小說"></option><option value="七貓小說"></option>
+        <option value="QQ閱讀"></option><option value="微信讀書"></option>
+        <option value="Kobo"></option><option value="Readmoo"></option>
+      </datalist>
+    </label>
+    <label>官方連結<input id="tk-url" type="url" placeholder="https://…"></label>
+    <label>讀到哪一章<input id="tk-chapter" placeholder="例如：第128章"></label>
+    <label>狀態
+      <select id="tk-status"><option>追更中</option><option>暫停</option><option>已完結</option><option>已讀完</option></select>
+    </label>
+    <label>備註<textarea id="tk-note" rows="3"></textarea></label>
+    <p id="tracking-error" class="error"></p>
+    <div class="btn-row">
+      <button value="cancel" formnovalidate>取消</button>
+      <button id="tracking-save" class="primary" value="default">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="s2t.js"></script>
+<script src="app.js"></script>
+<script type="module" src="firebase-cloud.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "background_color": "#f6efe3",
+  "description": "支援 TXT／EPUB 與跨裝置同步的小說閱讀器",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "zh-Hant",
+  "name": "我的閱讀器",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "我的閱讀器",
+  "start_url": "./index.html",
+  "theme_color": "#7a4a2b"
+}
