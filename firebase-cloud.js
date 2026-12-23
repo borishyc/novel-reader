@@ -78,10 +78,12 @@ async function applyCloudRows(storeName, rows) {
   finally { window.__cloudApplying = false; }
 }
 async function syncCollection(storeName) {
+  status("正在同步「" + storeName + "」：讀取雲端資料…");
   const col = firebase.collection(store, "users", currentUser.uid, storeName);
   const snap = await firebase.getDocs(col);
   const cloudMap = new Map();
   snap.forEach((d) => cloudMap.set(d.id, d.data().payload));
+  status("正在同步「" + storeName + "」：比對本機與雲端資料…");
   const localRows = await getLocal(storeName);
   const merged = new Map();
   localRows.forEach((row) => merged.set(String(keyFor(storeName, row)), row));
@@ -95,18 +97,18 @@ async function syncCollection(storeName) {
     } else if (updatedAt(localRow) > updatedAt(cloudRow)) {
       cloudWrites.push(localRow);
     } else if (JSON.stringify(localRow) !== JSON.stringify(cloudRow)) {
-      // 時間戳相同但內容不同時，採本機版本並上傳。
       cloudWrites.push(localRow);
     }
   }
   for (const [key, row] of merged.entries()) {
     if (!cloudMap.has(safeDocId(key))) cloudWrites.push(row);
   }
+  status("正在同步「" + storeName + "」：下載 " + localWrites.length + " 筆、上傳 " + cloudWrites.length + " 筆…");
   await applyCloudRows(storeName, localWrites);
-  // Firestore 每批最多 500 筆，保留餘裕。
-  for (let i = 0; i < cloudWrites.length; i += 400) {
+  for (let i = 0; i < cloudWrites.length; i += 100) {
+    status("正在同步「" + storeName + "」：上傳第 " + (i + 1) + "～" + Math.min(i + 100, cloudWrites.length) + " / " + cloudWrites.length + " 筆…");
     const batch = firebase.writeBatch(store);
-    cloudWrites.slice(i, i + 400).forEach((row) => {
+    cloudWrites.slice(i, i + 100).forEach((row) => {
       const key = keyFor(storeName, row);
       if (key == null) return;
       const bytes = new TextEncoder().encode(JSON.stringify(row)).length;
@@ -116,6 +118,7 @@ async function syncCollection(storeName) {
     });
     await batch.commit();
   }
+  status("「" + storeName + "」同步完成。");
 }
 async function syncAll() {
   if (!currentUser || !ready || syncing) return;
@@ -124,7 +127,10 @@ async function syncAll() {
   if (btn) btn.disabled = true;
   status("正在同步資料…");
   try {
-    for (const name of SYNC_STORES) await syncCollection(name);
+    for (let i = 0; i < SYNC_STORES.length; i++) {
+      status("同步進度 " + (i + 1) + " / " + SYNC_STORES.length + "：" + SYNC_STORES[i]);
+      await syncCollection(SYNC_STORES[i]);
+    }
     // 刪除墓碑同步：確保一台裝置刪除的項目不會在另一台裝置重新出現。
     const tombstones = await getLocal("_deleted");
     for (const item of tombstones) {
