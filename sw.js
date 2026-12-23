@@ -1,5 +1,5 @@
 /* PWA 小說閱讀 Service Worker：預快取 App 外殼，離線可用 */
-const CACHE_VERSION = 'novel-reader-v2-cloud';
+const CACHE_VERSION = 'novel-reader-v3-google-redirect';
 const APP_SHELL = [
   './',
   './index.html',
